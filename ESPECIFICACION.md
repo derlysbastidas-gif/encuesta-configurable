@@ -21,6 +21,7 @@ Sin responder una obligatoria, el envío se rechaza.
 
 ## 5. Datos
 preguntas(id, texto, activa, obligatoria)
+opciones(id, pregunta, texto, sugerencia, orden)
 envios(id, fecha de envío)
 respuestas(envío, pregunta, texto de la pregunta al responder, valor)
 Cada envío se guarda en una transacción. Desactivar una pregunta conserva el historial.
