@@ -37,7 +37,7 @@ if (-not (Select-String -Path 'backend/.env' -Pattern '^APP_KEY=\S+' -Quiet)) {
 }
 
 Invoke-Paso 'Levantar la base de datos y la API' { docker compose up -d --wait }
-Invoke-Paso 'Aplicar las migraciones' { docker compose exec -T api php artisan migrate --force }
+Invoke-Paso 'Aplicar las migraciones y los datos iniciales' { docker compose exec -T api php artisan migrate --seed --force }
 Invoke-Paso 'Instalar dependencias del frontend' { npm install --prefix frontend }
 
 Write-Host "`nAPI:      http://localhost:8000/up" -ForegroundColor Green

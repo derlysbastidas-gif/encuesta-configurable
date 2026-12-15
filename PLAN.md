@@ -73,14 +73,14 @@ Los archivos de esta etapa van en `backend/`.
 ```powershell
 docker compose exec api php artisan migrate --seed
 docker compose exec api php artisan route:list --path=api
-docker compose exec api php artisan db:table preguntas
+docker compose exec db mariadb -uencuesta -pencuesta encuesta -e "describe preguntas"
 docker compose exec api php artisan test
-docker compose exec api php artisan test --configuration=phpunit.mariadb.xml
+docker compose exec api vendor/bin/phpunit -c phpunit.mariadb.xml
 ```
 
 **Cómo lo compruebas**
 1. Las pruebas pasan con los dos motores.
-2. `db:table preguntas` muestra las columnas esperadas.
+2. `describe preguntas` muestra las columnas esperadas.
 3. `curl.exe -i -H "Accept: application/json" http://localhost:8000/api/admin/preguntas` responde 401.
 
 **PAUSA: no empiezo el Bloque B hasta que apruebes el Bloque A.**
@@ -106,7 +106,7 @@ docker compose exec api php artisan test --configuration=phpunit.mariadb.xml
 **Comandos**
 ```powershell
 docker compose exec api php artisan test
-docker compose exec api php artisan test --configuration=phpunit.mariadb.xml
+docker compose exec api vendor/bin/phpunit -c phpunit.mariadb.xml
 ```
 
 **Cómo lo compruebas**
@@ -170,7 +170,7 @@ npm run build
 ```powershell
 docker compose exec api php artisan test --filter=500
 docker compose exec api php artisan test
-docker compose exec api php artisan test --configuration=phpunit.mariadb.xml
+docker compose exec api vendor/bin/phpunit -c phpunit.mariadb.xml
 powershell -ExecutionPolicy Bypass -File .\probar.ps1
 ```
 
