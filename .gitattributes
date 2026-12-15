@@ -1,0 +1,8 @@
+* text=auto
+
+# Estos archivos se usan dentro de contenedores Linux
+*.sql text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+*.ps1 text eol=crlf

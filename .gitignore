@@ -1,0 +1,11 @@
+# backend/ y frontend/ tienen además su propio .gitignore
+.env
+node_modules/
+vendor/
+*.log
+
+# Editor y sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

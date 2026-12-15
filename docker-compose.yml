@@ -1,0 +1,39 @@
+# Entorno de desarrollo. Las claves son de ejemplo y coinciden con backend/.env.example.
+name: encuesta
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: encuesta
+      MARIADB_USER: encuesta
+      MARIADB_PASSWORD: encuesta
+      MARIADB_ROOT_PASSWORD: encuesta-root
+    volumes:
+      - datos_db:/var/lib/mysql
+      - ./docker/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/up"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  datos_db:
