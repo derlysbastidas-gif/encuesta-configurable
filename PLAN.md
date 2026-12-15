@@ -95,7 +95,7 @@ docker compose exec api vendor/bin/phpunit -c phpunit.mariadb.xml
 
 | Ruta | Acceso | Función |
 |---|---|---|
-| `GET /api/encuesta` | público | Preguntas activas con opciones y sugerencias |
+| `GET /api/preguntas` | público | Preguntas activas con opciones y sugerencias |
 | `POST /api/envios` | público | Registrar un envío |
 
 **Reglas del envío**
@@ -111,7 +111,7 @@ docker compose exec api vendor/bin/phpunit -c phpunit.mariadb.xml
 
 **Cómo lo compruebas**
 1. Las pruebas pasan con los dos motores.
-2. http://localhost:8000/api/encuesta devuelve las preguntas de ejemplo en JSON.
+2. http://localhost:8000/api/preguntas devuelve las preguntas de ejemplo en JSON.
 3. Un envío vacío responde 422:
    `curl.exe -i -X POST -H "Accept: application/json" http://localhost:8000/api/envios`
 
