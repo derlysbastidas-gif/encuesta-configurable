@@ -6,12 +6,14 @@ use App\Models\Pregunta;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\CreaPreguntas;
 use Tests\TestCase;
 
 class PreguntaAdminTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreaPreguntas, RefreshDatabase;
 
     public function test_sin_sesion_no_se_puede_gestionar_preguntas(): void
     {
@@ -136,6 +138,41 @@ class PreguntaAdminTest extends TestCase
         ];
     }
 
+    public function test_al_crear_rechaza_un_texto_de_mas_de_500_caracteres(): void
+    {
+        $this->assertTextoDemasiadoLargo(
+            $this->comoAdministrador()->postJson('/api/admin/preguntas', $this->datosConTextoLargo())
+        );
+
+        $this->assertDatabaseCount('preguntas', 0);
+        $this->assertDatabaseCount('opciones', 0);
+    }
+
+    public function test_al_editar_rechaza_un_texto_de_mas_de_500_caracteres(): void
+    {
+        $pregunta = $this->crearPregunta(['texto' => 'Texto original']);
+
+        $this->assertTextoDemasiadoLargo(
+            $this->comoAdministrador()->putJson("/api/admin/preguntas/{$pregunta->id}", $this->datosConTextoLargo())
+        );
+
+        $this->assertSame('Texto original', $pregunta->refresh()->texto);
+        $this->assertSame(['A', 'B'], $pregunta->opciones()->pluck('texto')->all());
+    }
+
+    public function test_acepta_un_texto_de_500_caracteres_con_tildes(): void
+    {
+        // 500 caracteres que ocupan 1000 bytes: el límite cuenta caracteres, no bytes.
+        $texto = str_repeat('á', 500);
+        $pregunta = $this->crearPregunta();
+
+        $this->comoAdministrador();
+        $this->postJson('/api/admin/preguntas', $this->datos(['texto' => $texto]))
+            ->assertCreated()->assertJsonPath('texto', $texto);
+        $this->putJson("/api/admin/preguntas/{$pregunta->id}", $this->datos(['texto' => $texto]))
+            ->assertOk()->assertJsonPath('texto', $texto);
+    }
+
     public function test_el_seeder_no_duplica_datos_y_el_administrador_puede_entrar(): void
     {
         config(['encuesta.admin' => [
@@ -156,22 +193,23 @@ class PreguntaAdminTest extends TestCase
             ->assertExactJson(['nombre' => 'Demo', 'email' => 'demo@example.com']);
     }
 
+    /**
+     * El límite se escribe aquí a mano, sin usar la constante: si alguien la cambia, la prueba falla.
+     */
+    private function datosConTextoLargo(): array
+    {
+        return $this->datos(['texto' => str_repeat('a', 501)]);
+    }
+
+    private function assertTextoDemasiadoLargo(TestResponse $respuesta): void
+    {
+        $respuesta->assertUnprocessable()
+            ->assertJsonPath('errors.texto.0', 'El texto de la pregunta no puede superar 500 caracteres.');
+    }
+
     private function comoAdministrador(): static
     {
         return $this->actingAs(User::factory()->create());
-    }
-
-    private function crearPregunta(array $cambios = []): Pregunta
-    {
-        $pregunta = Pregunta::create([
-            'texto' => 'Pregunta', 'activa' => true, 'obligatoria' => false, ...$cambios,
-        ]);
-        $pregunta->opciones()->createMany([
-            ['texto' => 'A', 'sugerencia' => 'Sugerencia A', 'orden' => 1],
-            ['texto' => 'B', 'sugerencia' => 'Sugerencia B', 'orden' => 2],
-        ]);
-
-        return $pregunta;
     }
 
     private function datos(array $cambios = []): array

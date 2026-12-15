@@ -4,13 +4,15 @@ namespace Tests\Feature;
 
 use App\Models\Pregunta;
 use App\Models\Respuesta;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
+use Tests\CreaPreguntas;
 use Tests\TestCase;
 
 class EnvioTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreaPreguntas, RefreshDatabase;
 
     public function test_la_encuesta_muestra_solo_las_preguntas_activas(): void
     {
@@ -146,6 +148,31 @@ class EnvioTest extends TestCase
         $this->assertNadaGuardado();
     }
 
+    public function test_editar_y_desactivar_una_pregunta_conserva_el_historial(): void
+    {
+        $pregunta = $this->crearPregunta(['texto' => 'Texto original']);
+        $this->enviar([$this->responder($pregunta)])->assertCreated();
+
+        $this->actingAs(User::factory()->create());
+        $this->putJson("/api/admin/preguntas/{$pregunta->id}", [
+            'texto' => 'Texto nuevo',
+            'activa' => true,
+            'obligatoria' => false,
+            'opciones' => [
+                ['texto' => 'C', 'sugerencia' => 'Sugerencia C'],
+                ['texto' => 'D', 'sugerencia' => 'Sugerencia D'],
+            ],
+        ])->assertOk();
+        $this->patchJson("/api/admin/preguntas/{$pregunta->id}/estado", ['activa' => false])->assertOk();
+
+        $this->assertDatabaseCount('respuestas', 1);
+        $this->assertDatabaseHas('respuestas', [
+            'pregunta_id' => $pregunta->id,
+            'texto_pregunta' => 'Texto original',
+            'valor' => 'A',
+        ]);
+    }
+
     private function enviar(array $respuestas)
     {
         return $this->postJson('/api/envios', ['respuestas' => $respuestas]);
@@ -163,18 +190,5 @@ class EnvioTest extends TestCase
     {
         $this->assertDatabaseCount('envios', 0);
         $this->assertDatabaseCount('respuestas', 0);
-    }
-
-    private function crearPregunta(array $cambios = []): Pregunta
-    {
-        $pregunta = Pregunta::create([
-            'texto' => 'Pregunta', 'activa' => true, 'obligatoria' => false, ...$cambios,
-        ]);
-        $pregunta->opciones()->createMany([
-            ['texto' => 'A', 'sugerencia' => 'Sugerencia A', 'orden' => 1],
-            ['texto' => 'B', 'sugerencia' => 'Sugerencia B', 'orden' => 2],
-        ]);
-
-        return $pregunta;
     }
 }

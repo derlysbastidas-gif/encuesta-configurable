@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Pregunta;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +22,7 @@ class GuardarPreguntaRequest extends FormRequest
         $preguntaId = $this->route('pregunta')?->id ?? 0;
 
         return [
-            'texto' => ['required', 'string'],
+            'texto' => ['required', 'string', 'max:'.Pregunta::MAX_TEXTO],
             'activa' => ['required', 'boolean'],
             'obligatoria' => ['required', 'boolean'],
             'opciones' => ['required', 'array', 'list', 'min:2'],
@@ -38,6 +39,7 @@ class GuardarPreguntaRequest extends FormRequest
     {
         return [
             'texto.required' => 'Escribe el texto de la pregunta.',
+            'texto.max' => 'El texto de la pregunta no puede superar :max caracteres.',
             'activa.required' => 'Indica si la pregunta está activa.',
             'obligatoria.required' => 'Indica si la pregunta es obligatoria.',
             'opciones.required' => 'La pregunta necesita al menos 2 opciones.',

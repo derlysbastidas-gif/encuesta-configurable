@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pregunta extends Model
 {
+    public const MAX_TEXTO = 500;
+
     public $timestamps = false;
 
     protected $fillable = ['texto', 'activa', 'obligatoria'];
