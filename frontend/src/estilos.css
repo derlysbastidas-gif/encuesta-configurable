@@ -1,0 +1,415 @@
+/* ==========================================================================
+   1. Variables. Las pantallas usan siempre estos valores, nunca valores sueltos.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Color: superficies y texto */
+  --color-fondo: #f1f5f3;
+  --color-superficie: #ffffff;
+  --color-texto: #16261f;
+  --color-texto-suave: #4d5f57;
+  --color-linea: #d3ddd8;
+  --color-borde-campo: #6f8179;
+
+  /* Color: acciones */
+  --color-principal: #0b6349;
+  --color-principal-fuerte: #074634;
+  --color-principal-suave: #e1f0ea;
+  --color-sobre-principal: #ffffff;
+
+  /* Color: sugerencias, errores y confirmaciones */
+  --color-sugerencia: #6b4a00;
+  --color-sugerencia-suave: #fff1c2;
+  --color-sugerencia-borde: #e0a800;
+  --color-error: #a8201a;
+  --color-error-suave: #fdecea;
+  --color-exito: #0b6349;
+  --color-exito-suave: #e1f0ea;
+
+  /* Tipografía: fuente del sistema en todo; los títulos se distinguen por el peso */
+  --fuente-texto: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --fuente-titulo: var(--fuente-texto);
+  --texto-s: 0.875rem;
+  --texto-m: 1rem;
+  --texto-l: 1.1875rem;
+  --texto-xl: clamp(1.625rem, 1.3rem + 1.6vw, 2.25rem);
+  --peso-normal: 400;
+  --peso-fuerte: 600;
+  --peso-titulo: 700;
+  --interlineado: 1.55;
+  --interlineado-titulo: 1.2;
+
+  /* Espaciado */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+
+  /* Bordes */
+  --borde-fino: 1px;
+  --borde-grueso: 2px;
+  --borde-marca: 4px;
+  --radio-s: 4px;
+  --radio-m: 8px;
+  --radio-completo: 999px;
+
+  /* Medidas */
+  --ancho-contenido: 44rem;
+  --alto-control: 2.75rem; /* 44 px: cómodo para el dedo */
+  --alto-toldo: 0.875rem;
+  --lado-radio: 1.25rem;
+}
+
+/* ==========================================================================
+   2. Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-m);
+  line-height: var(--interlineado);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-titulo);
+  line-height: var(--interlineado-titulo);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--texto-xl);
+}
+
+h2,
+h3 {
+  font-size: var(--texto-l);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--borde-grueso) solid var(--color-principal);
+  outline-offset: var(--borde-grueso);
+}
+
+/* Títulos que reciben el foco por código, no con el teclado */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* ==========================================================================
+   3. Piezas comunes
+   ========================================================================== */
+
+/* Página: el toldo rayado identifica la aplicación en todas las pantallas */
+.pagina::before {
+  content: '';
+  display: block;
+  height: var(--alto-toldo);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-principal) 0 var(--espacio-5),
+    var(--color-superficie) var(--espacio-5) var(--espacio-7)
+  );
+  border-bottom: var(--borde-fino) solid var(--color-linea);
+}
+
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-5);
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding: var(--espacio-5) var(--espacio-4) var(--espacio-7);
+}
+
+.texto-suave {
+  color: var(--color-texto-suave);
+}
+
+.tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border: var(--borde-fino) solid var(--color-linea);
+  border-radius: var(--radio-m);
+}
+
+/* Botones */
+.boton {
+  min-height: var(--alto-control);
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  border: var(--borde-grueso) solid var(--color-principal);
+  border-radius: var(--radio-m);
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: var(--color-principal-fuerte);
+  border-color: var(--color-principal-fuerte);
+}
+
+.boton-secundario {
+  background: var(--color-superficie);
+  color: var(--color-principal);
+}
+
+.boton-secundario:hover {
+  background: var(--color-principal-suave);
+  border-color: var(--color-principal);
+}
+
+.boton:disabled {
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  border-color: var(--color-linea);
+  cursor: not-allowed;
+}
+
+/* Campos */
+.campo {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.campo label {
+  font-weight: var(--peso-fuerte);
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  min-height: var(--alto-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie);
+  border: var(--borde-fino) solid var(--color-borde-campo);
+  border-radius: var(--radio-s);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo [aria-invalid='true'] {
+  border: var(--borde-grueso) solid var(--color-error);
+}
+
+.error-campo {
+  color: var(--color-error);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-fuerte);
+}
+
+/* Avisos: mensajes generales de error o confirmación */
+.aviso {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: var(--borde-marca) solid;
+  border-radius: var(--radio-s);
+}
+
+.aviso-error {
+  background: var(--color-error-suave);
+  color: var(--color-error);
+}
+
+.aviso-exito {
+  background: var(--color-exito-suave);
+  color: var(--color-exito);
+}
+
+/* Etiquetas: «Obligatoria», «Activa», «Inactiva» */
+.etiqueta {
+  display: inline-block;
+  padding: var(--espacio-1) var(--espacio-3);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  border: var(--borde-fino) solid var(--color-linea);
+  border-radius: var(--radio-completo);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-fuerte);
+}
+
+.etiqueta-principal {
+  background: var(--color-principal-suave);
+  color: var(--color-principal);
+  border-color: var(--color-principal);
+}
+
+/* Opción de respuesta: toda la fila se puede pulsar */
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: var(--alto-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--borde-fino) solid var(--color-borde-campo);
+  border-radius: var(--radio-m);
+  cursor: pointer;
+}
+
+.opcion:hover {
+  background: var(--color-fondo);
+}
+
+.opcion:has(input:checked) {
+  background: var(--color-principal-suave);
+  border-color: var(--color-principal);
+  box-shadow: inset 0 0 0 var(--borde-fino) var(--color-principal);
+}
+
+.opcion input {
+  flex: none;
+  width: var(--lado-radio);
+  height: var(--lado-radio);
+  margin: 0;
+  accent-color: var(--color-principal);
+}
+
+/* Sugerencia: una nota amarilla junto a la respuesta */
+.sugerencia {
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-sugerencia-suave);
+  color: var(--color-sugerencia);
+  border-left: var(--borde-marca) solid var(--color-sugerencia-borde);
+  border-radius: var(--radio-s);
+}
+
+.sugerencia strong {
+  display: block;
+}
+
+/* Fila de elementos que pasa a varias líneas si no cabe */
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.fila-separada {
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+/* Mensaje que sigue visible al desplazarse por una página larga */
+.mensaje-fijo {
+  position: sticky;
+  top: var(--espacio-2);
+  z-index: 1;
+}
+
+.mensaje-fijo:empty {
+  position: absolute; /* vacío no ocupa una fila */
+}
+
+/* ==========================================================================
+   4. Administración
+   ========================================================================== */
+.contenido-formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle summary {
+  padding-block: var(--espacio-2);
+  color: var(--color-principal);
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+}
+
+.detalle dl {
+  margin: 0;
+}
+
+.detalle dt {
+  margin-top: var(--espacio-2);
+  font-weight: var(--peso-fuerte);
+}
+
+.detalle dd {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.tarjeta > legend {
+  float: left; /* coloca el título dentro de la tarjeta y no sobre el borde */
+  padding: 0;
+  font-weight: var(--peso-titulo);
+}
+
+/* ==========================================================================
+   5. Encuesta
+   ========================================================================== */
+.titulo-pregunta {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-2);
+}
+
+.tarjeta-error {
+  border: var(--borde-grueso) solid var(--color-error);
+  scroll-margin-top: var(--espacio-4);
+}
+
+/* Sin sugerencia no debe ocupar espacio, pero sigue ahí para los lectores de pantalla */
+.zona-sugerencia:empty {
+  position: absolute;
+}
+
+/* ==========================================================================
+   6. Pantallas anchas
+   ========================================================================== */
+@media (min-width: 40rem) {
+  .contenido {
+    padding-block: var(--espacio-7);
+  }
+
+  .tarjeta {
+    padding: var(--espacio-5);
+  }
+}
