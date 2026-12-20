@@ -413,3 +413,14 @@ textarea {
     padding: var(--espacio-5);
   }
 }
+.contador {
+  margin: 0;
+  font-size: 0.875rem;
+  text-align: right;
+  color: #555;
+}
+
+.contador-excedido {
+  color: #b00020;
+  font-weight: 600;
+}
