@@ -4,6 +4,7 @@ import type { Pregunta } from '../tipos.ts'
 import Campo from './Campo.tsx'
 
 const MINIMO_OPCIONES = 2
+const MAXIMO_TEXTO = 500
 
 interface OpcionEditable {
   clave: number
@@ -105,6 +106,9 @@ export default function FormularioPregunta({
             />
           )}
         </Campo>
+                <p className={texto.length > MAXIMO_TEXTO ? 'contador contador-excedido' : 'contador'}>
+          {texto.length}/{MAXIMO_TEXTO} caracteres
+        </p>
         <label className="opcion">
           <input
             type="checkbox"
