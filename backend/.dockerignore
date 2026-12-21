@@ -1,2 +1,30 @@
-# La imagen no copia código: se monta como volumen.
-*
+# Archivos que nunca entran en la imagen.
+# En desarrollo el código se monta desde docker-compose.yml, así que esto solo afecta a la etapa "produccion".
+
+# Secretos y configuración local: la imagen recibe la configuración como variables al ejecutarla.
+.env
+.env.*
+
+# Dependencias: se instalan dentro de la imagen.
+vendor
+node_modules
+
+# Pruebas y herramientas de desarrollo
+tests
+phpunit.xml
+phpunit.mariadb.xml
+.phpunit.cache
+.phpunit.result.cache
+Dockerfile
+.dockerignore
+
+# Datos y archivos generados en el equipo de cada uno
+database/*.sqlite
+bootstrap/cache/*.php
+storage/logs/*
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
